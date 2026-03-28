@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0b14" />
+  <title>FocusZone — Study Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="animated-bg" aria-hidden="true"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Login -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card glass-card">
+      <div class="login-logo">
+        <span class="logo-mark" aria-hidden="true">⚡</span>
+        <span class="logo-text" data-i18n="appName">FocusZone</span>
+      </div>
+
+      <p class="login-tagline" data-i18n="tagline">Your space to focus, plan, and finish strong</p>
+
+      <h1 class="login-welcome" data-i18n="welcomeTitle">Let’s Get Started</h1>
+      <p class="login-sub" data-i18n="welcomeSub">Set up your dashboard and start your study grind</p>
+
+      <div class="form-group">
+        <label for="loginName" data-i18n="yourName">Your Name</label>
+        <input
+          type="text"
+          id="loginName"
+          data-i18n-placeholder="namePlaceholder"
+          placeholder="Enter your name"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="loginSemester" data-i18n="yourSemester">Grade / Semester</label>
+        <input
+          type="text"
+          id="loginSemester"
+          data-i18n-placeholder="semesterPlaceholder"
+          placeholder="Example: Grade 9"
+          autocomplete="off"
+        />
+      </div>
+
+      <button id="startBtn" class="btn-primary" data-i18n="getStarted">Enter FocusZone</button>
+
+      <div class="login-footer">
+        <button id="loginThemeToggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle theme">
+          <span class="theme-icon">☀️</span>
+        </button>
+        <button id="loginLangToggle" class="lang-btn" aria-label="Switch language">
+          <span id="loginLangLabel">عربي</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="app hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-mark" aria-hidden="true">⚡</span>
+          <span class="logo-name" data-i18n="appName">FocusZone</span>
+        </div>
+
+        <button class="sidebar-close-btn" id="sidebarClose" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="sidebar-profile glass-card">
+        <div class="profile-avatar" aria-hidden="true">🎓</div>
+        <h3 class="profile-name" id="sidebarUserName">Student</h3>
+        <p class="profile-grade" id="sidebarUserGrade">Ready to focus</p>
+
+        <div class="profile-mini-stats">
+          <div class="mini-stat">
+            <span class="mini-stat-value" id="headerStreak">0</span>
+            <span class="mini-stat-label" data-i18n="streak">Streak</span>
+          </div>
+
+          <div class="mini-stat">
+            <span class="mini-stat-value" id="headerXP">0</span>
+            <span class="mini-stat-label" data-i18n="focusPoints">Focus Points</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button class="nav-btn active" data-panel="dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label" data-i18n="dashboard">Dashboard</span>
+        </button>
+
+        <button class="nav-btn" data-panel="pomodoro">
+          <span class="nav-icon" aria-hidden="true">⏱️</span>
+          <span class="nav-label" data-i18n="pomodoro">Focus Timer</span>
+        </button>
+
+        <button class="nav-btn" data-panel="tasks">
+          <span class="nav-icon" aria-hidden="true">📝</span>
+          <span class="nav-label" data-i18n="tasks">Tasks</span>
+          <span class="nav-badge" id="taskBadge" aria-label="pending tasks">0</span>
+        </button>
+
+        <button class="nav-btn" data-panel="schedule">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label" data-i18n="schedule">Weekly Plan</span>
+        </button>
+
+        <button class="nav-btn" data-panel="links">
+          <span class="nav-icon" aria-hidden="true">🚀</span>
+          <span class="nav-label" data-i18n="links">Quick Access</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="xp-display glass-card">
+          <div class="xp-level-row">
+            <span class="xp-level" id="sidebarLevel">Lv.1</span>
+            <span class="xp-count" id="sidebarXpCount">0 XP</span>
+          </div>
+
+          <div class="xp-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div class="xp-bar" id="sidebarXpBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="themeToggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle theme">
+            <span id="themeIcon">☀️</span>
+          </button>
+
+          <button id="langToggle" class="lang-btn" title="Switch Language" aria-label="Switch language">
+            <span id="langLabel">عربي</span>
+          </button>
+
+          <button id="logoutBtn" class="icon-btn" title="Logout" aria-label="Logout">
+            <span aria-hidden="true">⏻</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Menu -->
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <header class="app-header">
+        <div class="header-left">
+          <h2 id="greeting" class="greeting">Hey 👋</h2>
+          <p id="subGreeting" class="sub-greeting">Let’s make today productive.</p>
+        </div>
+
+        <div class="header-right">
+          <div class="chip streak-chip">
+            <span class="chip-icon" aria-hidden="true">🔥</span>
+            <div class="chip-info">
+              <span class="chip-value" id="statStreak">0</span>
+              <span class="chip-label" data-i18n="streak">Streak</span>
+            </div>
+          </div>
+
+          <div class="chip xp-chip">
+            <span class="chip-icon" aria-hidden="true">⭐</span>
+            <div class="chip-info">
+              <span class="chip-value" id="statXPToday">0</span>
+              <span class="chip-label" data-i18n="xpToday">XP Today</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="panels-container">
+
+        <!-- Dashboard -->
+        <section id="panel-dashboard" class="panel active" aria-label="Dashboard">
+          <div class="panel-title-row">
+            <h3 class="panel-title" id="dashDate">Today</h3>
+          </div>
+
+          <div class="hero-strip glass-card">
+            <div class="hero-strip-left">
+              <div class="hero-badge">⚡ FOCUSZONE</div>
+              <h3 class="hero-title" data-i18n="dashboardHeroTitle">Stay sharp. Finish your tasks.</h3>
+              <p class="hero-sub" data-i18n="dashboardHeroSub">Track homework, focus sessions, and your weekly plan in one place.</p>
+            </div>
+
+            <div class="hero-strip-right">
+              <div class="hero-emoji" aria-hidden="true">🎯</div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card glass-card">
+              <div class="stat-icon" aria-hidden="true">📋</div>
+              <div class="stat-info">
+                <span class="stat-value" id="statPending">0</span>
+                <span class="stat-label" data-i18n="pendingTasks">Pending Tasks</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <div class="stat-icon" aria-hidden="true">⏱️</div>
+              <div class="stat-info">
+                <span class="stat-value" id="statSessions">0</span>
+                <span class="stat-label" data-i18n="sessions">Sessions Today</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <div class="stat-icon" aria-hidden="true">⭐</div>
+              <div class="stat-info">
+                <span class="stat-value" id="headerXPCard">0</span>
+                <span class="stat-label" data-i18n="focusPoints">Focus Points</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <div class="stat-icon" aria-hidden="true">🔥</div>
+              <div class="stat-info">
+                <span class="stat-value" id="headerStreakCard">0</span>
+                <span class="stat-label" data-i18n="streak">Streak</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="dash-card glass-card">
+              <div class="dash-card-head">
+                <h4 class="dash-card-title" data-i18n="upcomingTasks">📝 Upcoming Tasks</h4>
+              </div>
+              <div id="dashTasks" class="dash-task-list"></div>
+            </div>
+
+            <div class="dash-card glass-card">
+              <div class="dash-card-head">
+                <h4 class="dash-card-title" data-i18n="todaySchedule">📅 Today's Plan</h4>
+              </div>
+              <div id="dashSchedule" class="dash-schedule-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pomodoro -->
+        <section id="panel-pomodoro" class="panel" aria-label="Pomodoro Focus Timer">
+          <div class="panel-title-row">
+            <h3 class="panel-title" data-i18n="pomodoroTitle">Focus Time</h3>
+          </div>
+
+          <div class="pomodoro-container glass-card">
+            <div class="mode-tabs" role="tablist">
+              <button class="mode-tab active" id="workTab" role="tab" aria-selected="true" data-i18n="workTime">Work</button>
+              <button class="mode-tab" id="breakTab" role="tab" aria-selected="false" data-i18n="breakTime">Break</button>
+            </div>
+
+            <div class="timer-ring-wrap" aria-live="polite">
+              <svg class="timer-ring" viewBox="0 0 240 240" aria-hidden="true">
+                <circle class="ring-track" cx="120" cy="120" r="108"></circle>
+                <circle class="ring-progress" cx="120" cy="120" r="108" id="ringProgress"></circle>
+              </svg>
+
+              <div class="timer-inner">
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-mode-label" id="timerModeLabel" data-i18n="workTime">Work</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="timer-btn secondary-btn" id="timerReset" data-i18n="reset">Reset</button>
+              <button class="timer-btn primary-btn" id="timerStart" data-i18n="start">Start</button>
+              <button class="timer-btn primary-btn" id="timerPause" data-i18n="pause" style="display: none;">Pause</button>
+            </div>
+
+            <div class="session-info">
+              <div class="session-item">
+                <span class="session-label" data-i18n="session">Sessions Today:</span>
+                <span class="session-val" id="sessionCount">0</span>
+              </div>
+            </div>
+
+            <div class="duration-settings">
+              <label>
+                <span data-i18n="workTime">Work</span>
+                <select id="workDuration">
+                  <option value="25" selected>25 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="50">50 min</option>
+                  <option value="60">60 min</option>
+                </select>
+              </label>
+
+              <label>
+                <span data-i18n="breakTime">Break</span>
+                <select id="breakDuration">
+                  <option value="5" selected>5 min</option>
+                  <option value="10">10 min</option>
+                  <option value="15">15 min</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tasks -->
+        <section id="panel-tasks" class="panel" aria-label="Tasks and Homework">
+          <div class="panel-title-row">
+            <h3 class="panel-title" data-i18n="tasksTitle">Tasks & Homework</h3>
+          </div>
+
+          <div class="task-input-card glass-card">
+            <input
+              type="text"
+              id="taskInput"
+              data-i18n-placeholder="taskPlaceholder"
+              placeholder="Add a task..."
+              autocomplete="off"
+            />
+
+            <div class="task-input-row">
+              <input
+                type="text"
+                id="taskSubject"
+                data-i18n-placeholder="subjectPlaceholder"
+                placeholder="Subject"
+                autocomplete="off"
+              />
+              <input type="date" id="taskDate" aria-label="Due date" />
+              <button id="addTaskBtn" class="btn-primary small-btn" data-i18n="addTask">Add Task</button>
+            </div>
+          </div>
+
+          <div class="task-filters" role="group" aria-label="Filter tasks">
+            <button class="filter-btn active" data-filter="all" data-i18n="all">All</button>
+            <button class="filter-btn" data-filter="today" data-i18n="today">Today</button>
+            <button class="filter-btn" data-filter="pending" data-i18n="pending">Pending</button>
+            <button class="filter-btn" data-filter="done" data-i18n="completed">Done</button>
+          </div>
+
+          <div id="taskList" class="task-list" role="list"></div>
+        </section>
+
+        <!-- Schedule -->
+        <section id="panel-schedule" class="panel" aria-label="Weekly Schedule">
+          <div class="panel-title-row">
+            <h3 class="panel-title" data-i18n="scheduleTitle">Weekly Plan</h3>
+            <button class="btn-primary small-btn" id="addEventBtn" data-i18n="addEvent">+ Add Event</button>
+          </div>
+
+          <div class="week-grid-wrap glass-card">
+            <div class="week-grid" id="weekGrid"></div>
+          </div>
+        </section>
+
+        <!-- Links -->
+        <section id="panel-links" class="panel" aria-label="Quick Links">
+          <div class="panel-title-row">
+            <h3 class="panel-title" data-i18n="linksTitle">Quick Access</h3>
+            <button class="btn-primary small-btn" id="addLinkBtn" data-i18n="addLink">+ Add Link</button>
+          </div>
+
+          <div class="links-grid" id="linksGrid"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+
+    <div class="modal glass-card" id="eventModal" aria-labelledby="eventModalTitle">
+      <h3 class="modal-title" id="eventModalTitle" data-i18n="addEvent">Add Event</h3>
+
+      <input type="hidden" id="eventDay" />
+      <input type="hidden" id="eventEditId" />
+
+      <div class="form-group">
+        <label for="eventNameInput" data-i18n="eventName">Event / Subject</label>
+        <input
+          type="text"
+          id="eventNameInput"
+          data-i18n-placeholder="eventName"
+          placeholder="Event / Subject"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="eventTime" data-i18n="timeLabel">Time (optional)</label>
+        <input type="time" id="eventTime" />
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="colorLabel">Color</label>
+        <div class="color-picker" id="eventColorPicker" role="group" aria-label="Select color"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelEvent" data-i18n="cancel">Cancel</button>
+        <button class="btn-primary" id="saveEvent" data-i18n="save">Save</button>
+      </div>
+    </div>
+
+    <div class="modal glass-card hidden" id="linkModal" aria-labelledby="linkModalTitle">
+      <h3 class="modal-title" id="linkModalTitle" data-i18n="addLink">+ Add Link</h3>
+
+      <input type="hidden" id="linkEditId" />
+
+      <div class="form-group">
+        <label for="linkNameInput" data-i18n="linkName">Link Name</label>
+        <input
+          type="text"
+          id="linkNameInput"
+          data-i18n-placeholder="linkName"
+          placeholder="Link Name"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="linkUrlInput" data-i18n="linkUrl">URL</label>
+        <input type="url" id="linkUrlInput" placeholder="https://..." />
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="selectIcon">Select Icon</label>
+        <div class="emoji-grid" id="emojiGrid" role="group" aria-label="Select emoji"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelLink" data-i18n="cancel">Cancel</button>
+        <button class="btn-primary" id="saveLink" data-i18n="save">Save</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
